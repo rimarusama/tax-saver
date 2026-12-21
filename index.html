@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax saver India</title>
+<meta name="claude:search" content="An income tax calculator and planner for salaried people in India for FY 2026-27. You enter salary, rent and investments; it compares the old and new tax regimes with bars and ranks moves like 80C, NPS and health insurance by how much tax each one saves. A TDS list of dividends shows the refund due or tax still to pay. Deep navy page with sky-blue bars and pink highlights. Also known as a tax regime comparison or tax saving calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2f52;--bg3:#071c31;--line:#22496f;--ink:#fff;--mute:#b4c7db;--sky:#8fd3ff;--pink:#ff5c8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-weight:300;line-height:1.05;margin:0 0 12px}
+h2{font-size:clamp(32px,5vw,52px)}
+a{color:var(--sky)}small,.mute{color:var(--mute)}
+button,input,select{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#top h1{font-size:clamp(48px,10vw,112px)}
+#top header p{max-width:46ch;color:var(--mute);margin:0 0 28px;font-size:17px}
+.tool{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.tool{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.res{order:2;position:sticky;top:16px;align-self:start}}
+.res{background:var(--bg2);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.verdict{font-size:clamp(26px,4vw,38px);font-weight:300;line-height:1.15;margin:0 0 20px}
+.verdict b,.pink{color:var(--pink);font-weight:600}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 12px;margin-bottom:14px;align-items:center}
+.bar>div{height:30px;background:var(--bg3);border-radius:6px;overflow:hidden}
+.bar u{display:block;height:100%;background:#4a6f94;border-radius:6px;transition:width .3s}
+.bar.win u{background:var(--sky)}.bar.all u{background:var(--pink)}
+.bar b{grid-column:2;font-size:20px;font-weight:600}.bar b small{font-weight:400;font-size:14px}
+.res p{margin:14px 0 0}
+form{display:grid;gap:22px}
+fieldset{border:0;border-top:1px solid var(--line);padding:16px 0 0;margin:0;display:grid;gap:14px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+legend{font-weight:600;color:var(--sky);padding:0 10px 0 0}
+label{display:grid;gap:4px;font-size:15px}
+label span{color:var(--mute);font-size:13px}
+label b{font-weight:400;color:var(--sky);font-size:13px}
+input,select{height:46px;width:100%;background:var(--bg3);border:1px solid var(--line);border-radius:8px;padding:0 12px}
+label.chk{display:flex;gap:10px;align-items:center;align-self:end;min-height:46px}
+label.chk input{width:22px;height:22px;accent-color:var(--sky)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btns button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.btns button:first-child{background:var(--sky);color:var(--bg);border-color:var(--sky);font-weight:600}
+.dock{display:none}
+@media(max-width:899px){.dock{display:flex;justify-content:space-between;gap:12px;position:fixed;inset:auto 0 0;padding:12px max(16px,env(safe-area-inset-left,0px)) calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg3);border-top:1px solid var(--line);font-size:15px;z-index:5}body{padding-bottom:64px}}
+.dock b{color:var(--sky)}
+</style>
+<section id="top" class="band"><div class="in">
+<header>
+<h1>Tax saver</h1>
+<p>Old vs new regime for FY 2026-27, plus the moves that cut your tax the most. For salaried residents of India.</p>
+</header>
+<div class="tool">
+<div class="res" aria-live="polite">
+<p class="verdict" id="verdict">Working out your tax…</p>
+<div class="bar" id="rOld"><span>Old regime</span><div><u></u></div><b></b></div>
+<div class="bar" id="rNew"><span>New regime</span><div><u></u></div><b></b></div>
+<div class="bar all" id="rAll"><span>After the moves below</span><div><u></u></div><b></b></div>
+<p id="tdsLine"></p>
+<p class="mute" id="detail"></p>
+</div>
+<form id="f" autocomplete="off">
+<small>Example numbers are filled in. Replace them with yours (yearly amounts, in ₹).</small>
+<fieldset><legend>Salary</legend>
+<label>Gross salary <b id="gross_f"></b><input id="gross" inputmode="numeric" value="1800000"><span>Yearly, before tax. Form 16 or payslip × 12</span></label>
+<label>Basic + DA <b id="basic_f"></b><input id="basic" inputmode="numeric" value="720000"><span>Usually 40–50% of gross</span></label>
+<label>Employer's NPS contribution <b id="empNps_f"></b><input id="empNps" inputmode="numeric" value="0"><span>Already inside your gross salary</span></label>
+<label>Employer<select id="govt"><option value="p">Private company</option><option value="g">Government</option></select></label>
+<label>Your age<select id="age"><option value="0">Below 60</option><option value="60">60 to 79</option><option value="80">80 or above</option></select></label>
+</fieldset>
+<fieldset><legend>Rent</legend>
+<label>HRA received <b id="hra_f"></b><input id="hra" inputmode="numeric" value="360000"></label>
+<label>Rent you pay <b id="rent_f"></b><input id="rent" inputmode="numeric" value="300000"><span>Yearly. Over ₹1 lakh needs the landlord's PAN</span></label>
+<label>City<select id="metro"><option value="m">Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune or Ahmedabad</option><option value="o">Any other city</option></select></label>
+</fieldset>
+<fieldset><legend>Investments and insurance (old regime)</legend>
+<label>80C: EPF, PPF, ELSS, LIC, tuition, loan principal <b id="c80_f"></b><input id="c80" inputmode="numeric" value="86400"><span>Limit ₹1,50,000. Your EPF share counts</span></label>
+<label>Your own NPS, 80CCD(1B) <b id="nps_f"></b><input id="nps" inputmode="numeric" value="0"><span>Extra limit ₹50,000</span></label>
+<label>Health insurance: you, spouse, kids <b id="hiSelf_f"></b><input id="hiSelf" inputmode="numeric" value="15000"><span>80D limit ₹25,000 (₹50,000 if you're 60+)</span></label>
+<label>Health insurance: parents <b id="hiPar_f"></b><input id="hiPar" inputmode="numeric" value="0"><span>80D limit ₹25,000 (₹50,000 if they're 60+)</span></label>
+<label class="chk"><input type="checkbox" id="parSr"> Parents are 60 or older</label>
+<label>Home loan interest, house you live in <b id="home_f"></b><input id="home" inputmode="numeric" value="0"><span>Limit ₹2,00,000</span></label>
+<label>Education loan interest, 80E <b id="edu_f"></b><input id="edu" inputmode="numeric" value="0"><span>No limit</span></label>
+<label>Professional tax <b id="ptax_f"></b><input id="ptax" inputmode="numeric" value="0"><span>Up to ₹2,500. Not charged in Delhi</span></label>
+</fieldset>
+<fieldset><legend>Other income</legend>
+<label>Savings account interest <b id="sint_f"></b><input id="sint" inputmode="numeric" value="8000"><span>80TTA ₹10,000 off. 60+? Add FD interest here (80TTB, ₹50,000)</span></label>
+<label>Other income <b id="other_f"></b><input id="other" inputmode="numeric" value="0"><span>FD interest, rent received, freelance</span></label>
+</fieldset>
+<div class="btns"><button type="button" id="ex">Load example</button><button type="button" id="clr">Clear all</button></div>
+</form>
+</div>
+<style>
+#tds{margin-top:36px;border-top:1px solid var(--line);padding-top:24px}
+#tds h2{font-size:clamp(28px,4vw,40px)}
+#tds>p{max-width:70ch}
+#tds .row{display:grid;grid-template-columns:minmax(0,1fr) 9em 8em 44px;gap:8px;align-items:center;margin-bottom:8px}
+#tds .head{color:var(--mute);font-size:13px;margin-bottom:4px}
+#tds .tot{font-weight:600;font-size:18px;margin:12px 0 18px}
+#tds button.x{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--mute);font-size:20px;cursor:pointer}
+@media(max-width:600px){#tds .row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}#tds .row>:first-child{grid-column:1/-1}#tds .head{display:none}}
+</style>
+<div id="tds">
+<h2>Tax already deducted</h2>
+<p class="mute">TDS taken from your dividends this year (FY 2026-27). It counts against your tax, and anything extra comes back as a refund when you file by 31 July 2027. Add each payment where tax was cut, from the company's dividend email or your AIS on the tax portal. REIT dividends are tax-free, so they're left out.</p>
+<div class="row head"><span>Source</span><span>Taxable income</span><span>TDS</span><span></span></div>
+<div id="led"></div>
+<div class="row tot"><span>Total, added to your income above</span><span id="ledInc"></span><span id="ledTds"></span><span></span></div>
+<div class="btns"><button type="button" id="addRow">Add a row</button></div>
+</div>
+</div></section>
+<div class="dock" aria-hidden="true"><span>Old <b id="dOld"></b></span><span>New <b id="dNew"></b></span><span id="dBest"></span></div>
+
+<style>
+#ways{background:var(--bg2)}
+#ways .lead{font-size:clamp(20px,2.6vw,26px);font-weight:300;max-width:52ch;margin:0 0 24px}
+#list{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+#list li{background:var(--bg);border-radius:12px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px}
+#list li b{font-size:18px;font-weight:600}
+#list li strong{font-size:24px;font-weight:600;color:var(--pink);grid-row:span 2;white-space:nowrap}
+#list li span{color:var(--mute);font-size:15px}
+#list li em{grid-column:1/-1;font-style:normal;font-size:14px;color:var(--sky)}
+#list li.dim strong{color:var(--mute)}
+</style>
+<section id="ways" class="band"><div class="in">
+<h2>Ways to cut your tax</h2>
+<p class="lead" id="lead"></p>
+<ol id="list"></ol>
+</div></section>
+
+<style>
+#rules{background:var(--bg3)}
+.cols{display:grid;gap:28px 48px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+h3{font-size:19px;font-weight:600;margin:0 0 12px}
+.slab{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:15px;margin-bottom:6px}
+.slab div{height:12px;background:var(--bg2);border-radius:4px}.slab u{display:block;height:100%;background:var(--sky);border-radius:4px}
+.slab b{font-weight:600;text-align:end}
+#rules ul{padding-left:18px;margin:0}#rules li{margin-bottom:6px}
+.note{margin-top:32px;border-top:1px solid var(--line);padding-top:20px;font-size:15px;color:var(--mute);max-width:80ch}
+</style>
+<section id="rules" class="band"><div class="in">
+<h2>Rules this page uses</h2>
+<div class="cols">
+<div><h3>New regime (default)</h3><div id="sNew"></div><p class="mute">₹75,000 standard deduction. No tax up to ₹12 lakh taxable (rebate up to ₹60,000), with relief just above it.</p></div>
+<div><h3>Old regime</h3><div id="sOld"></div><p class="mute">₹50,000 standard deduction. No tax up to ₹5 lakh taxable (rebate up to ₹12,500). Tax-free first slab: ₹3 lakh at 60+, ₹5 lakh at 80+.</p></div>
+<div><h3>Deduction limits</h3><ul>
+<li>80C: ₹1,50,000 (old only)</li>
+<li>Own NPS, 80CCD(1B): ₹50,000 (old only)</li>
+<li>Employer NPS: 14% of basic + DA in the new regime; 10% in the old (14% for government staff)</li>
+<li>Health insurance: ₹25,000 for your family, ₹25,000 for parents; ₹50,000 each for those 60+</li>
+<li>HRA: lowest of HRA received, rent minus 10% of basic, or 50% of basic in 8 big cities (40% elsewhere)</li>
+<li>Home loan interest ₹2,00,000; education loan interest no limit</li>
+<li>Surcharge above ₹50 lakh (10%), ₹1 crore (15%), ₹2 crore (25%); 4% cess on top</li>
+</ul></div>
+</div>
+<p class="note">An estimate for planning, not tax advice. It leaves out capital gains, business income, donations (80G), LTA and more than one house. Section names follow the old 1961 Act because payslips still use them: the Income-tax Act 2025, in force since 1 April 2026, kept the amounts but renumbered them (80C is now Section 123). Rules checked in December 2026 against Budget 2026 and the Income-tax Rules 2026. Sources: <a href="https://www.incometaxindia.gov.in/">Income Tax Department</a>, <a href="https://kpmg.com/xx/en/our-insights/gms-flash-alert/2026/flash-alert-2026-081.html">KPMG on the 2026 rules</a>.</p>
+</div></section>
+
+<script id="engine">
+// Pure tax engine, FY 2026-27, resident individuals. No DOM here (tested in test.js).
+const L = 1e5;
+const NEW = [[4*L,0],[8*L,.05],[12*L,.1],[16*L,.15],[20*L,.2],[24*L,.25],[1/0,.3]];
+const oldSl = a => [[a>=80?5*L:a>=60?3*L:2.5*L,0],[5*L,.05],[10*L,.2],[1/0,.3]];
+function slab(x, s){ let t=0,p=0; for (const [top,r] of s){ if (x>p) t+=(Math.min(x,top)-p)*r; p=top } return t }
+function base(x, reg, age){
+  let t = slab(x, reg=='new' ? NEW : oldSl(age));
+  if (reg=='new') t = x<=12*L ? 0 : Math.min(t, x-12*L); // 87A rebate + marginal relief
+  else if (x<=5*L) t = Math.max(0, t-12500);
+  return t;
+}
+function tax(x, reg, age){
+  x = Math.max(0, Math.round(x));
+  const b = base(x, reg, age);
+  const S = [[50*L,.1],[100*L,.15],[200*L,.25],[500*L, reg=='new'?.25:.37]];
+  let r=0, pr=0, th=0;
+  for (const [T,s] of S) if (x>T){ pr=r; r=s; th=T }
+  // surcharge marginal relief: extra tax can't exceed income above the threshold
+  const t = r ? Math.min(b*(1+r), base(th,reg,age)*(1+pr) + (x-th)) : b;
+  return Math.round(t*1.04);
+}
+function calc(v){
+  const g = v.gross, a = v.age;
+  const hraEx = Math.max(0, Math.min(v.hra, v.rent-.1*v.basic, (v.metro?.5:.4)*v.basic));
+  const d80D = Math.min(v.hiSelf, a>=60?5e4:25e3) + Math.min(v.hiPar, v.parSr?5e4:25e3);
+  // shortcut: 80TTA/80TTB on the one interest field; seniors are told to add FD interest there
+  const tta = Math.min(v.sint, a>=60?5e4:1e4);
+  const inc = v.sint + v.other;
+  const oldTI = Math.max(0, Math.max(0, g-Math.min(g,5e4)-hraEx-Math.min(v.ptax,2500)) + inc
+    - Math.min(v.home,2e5) - Math.min(v.c80,1.5e5) - Math.min(v.nps,5e4) - d80D - v.edu
+    - Math.min(v.empNps,(v.govt?.14:.1)*v.basic) - tta);
+  const newTI = Math.max(0, Math.max(0, g-Math.min(g,75e3)) + inc - Math.min(v.empNps,.14*v.basic));
+  return { old: tax(oldTI,'old',a), new: tax(newTI,'new',a), oldTI, newTI, hraEx };
+}
+const best = v => { const r = calc(v); return Math.min(r.old, r.new) };
+const LEVERS = [
+  {k:'c80', max:()=>1.5e5, t:'Fill your 80C limit', d:'PPF, ELSS, voluntary PF, term insurance or kids\u2019 tuition fees', reg:'Old regime only'},
+  {k:'nps', max:()=>5e4, t:'Put ₹50,000 in your own NPS', d:'80CCD(1B) sits on top of 80C. Money is locked till 60', reg:'Old regime only'},
+  {k:'hiSelf', max:v=>v.age>=60?5e4:25e3, t:'Health insurance for your family', d:'80D: you, spouse and children', reg:'Old regime only'},
+  {k:'hiPar', max:v=>v.parSr?5e4:25e3, t:'Health insurance for your parents', d:'80D gives parents a separate limit', reg:'Old regime only'},
+  {k:'empNps', max:v=>Math.round(.14*v.basic), t:'Ask HR to put 14% of basic into NPS', d:'Employer NPS, 80CCD(2). Same CTC, locked till 60', reg:'Both regimes'},
+];
+function plan(v){
+  const now = best(v);
+  const rows = LEVERS.map(l => {
+    const gap = l.max(v) - v[l.k];
+    return gap<=0 ? {...l, gap:0, save:0} : {...l, gap, save: now - best({...v, [l.k]: l.max(v)})};
+  }).sort((a,b) => b.save-a.save || b.gap-a.gap);
+  const all = {...v}; LEVERS.forEach(l => { all[l.k] = Math.max(v[l.k], l.max(v)) });
+  return { now, rows, after: best(all), allRes: calc(all) };
+}
+</script>
+
+<script>
+{
+const $ = i => document.getElementById(i);
+const ids = ['gross','basic','empNps','hra','rent','c80','nps','hiSelf','hiPar','home','edu','ptax','sint','other'];
+const sel = ['govt','age','metro'];
+const EX = {gross:1800000,basic:720000,empNps:0,hra:360000,rent:300000,c80:86400,nps:0,hiSelf:15000,hiPar:0,home:0,edu:0,ptax:0,sint:8000,other:0,govt:'p',age:'0',metro:'m',parSr:false};
+const num = s => +String(s).replace(/[^\d.]/g,'') || 0;
+const rs = n => '₹' + Math.round(n).toLocaleString('en-IN');
+const lakh = n => n>=L ? '₹' + (n/L).toFixed(2).replace(/\.?0+$/,'') + ' L' : n ? rs(n) : '';
+
+function read(){
+  const v = {};
+  ids.forEach(i => v[i] = num($(i).value));
+  v.age = +$('age').value; v.govt = $('govt').value=='g'; v.metro = $('metro').value=='m'; v.parSr = $('parSr').checked;
+  return v;
+}
+function fill(o){
+  ids.forEach(i => $(i).value = o[i] ?? 0);
+  sel.forEach(i => { if (o[i]!=null) $(i).value = o[i] });
+  $('parSr').checked = !!o.parSr;
+}
+function save(){
+  const o = {}; ids.forEach(i => o[i] = $(i).value); sel.forEach(i => o[i] = $(i).value); o.parSr = $('parSr').checked;
+  try { localStorage.setItem('taxsaver.v1', JSON.stringify(o)) } catch(e){}
+}
+function bar(id, val, max, win){
+  const el = $(id);
+  el.classList.toggle('win', !!win);
+  el.querySelector('u').style.width = (max ? Math.max(1, val/max*100) : 1) + '%';
+  el.querySelector('b').innerHTML = rs(val) + (val ? ' <small class="mute">' + rs(val/12) + ' a month</small>' : '');
+}
+const LED0 = []; // public copy: no personal rows
+let led;
+try { led = JSON.parse(localStorage.getItem('taxsaver.tds')) } catch(e){}
+if (!Array.isArray(led)) led = LED0.map(r => ({...r}));
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const saveLed = () => { try { localStorage.setItem('taxsaver.tds', JSON.stringify(led)) } catch(e){} };
+function drawLed(){
+  $('led').innerHTML = led.map((r,k) => '<div class="row">'
+    + '<input data-k="' + k + '" data-f="s" value="' + esc(r.s) + '" placeholder="Source" aria-label="Source">'
+    + '<input data-k="' + k + '" data-f="i" inputmode="numeric" value="' + (r.i || '') + '" placeholder="Taxable income" aria-label="Taxable income">'
+    + '<input data-k="' + k + '" data-f="t" inputmode="numeric" value="' + (r.t || '') + '" placeholder="TDS" aria-label="TDS">'
+    + '<button type="button" class="x" data-del="' + k + '" aria-label="Remove row">×</button></div>').join('');
+}
+function draw(){
+  const v = read();
+  ids.forEach(i => $(i+'_f').textContent = lakh(v[i]));
+  const li = led.reduce((a,x) => a + x.i, 0), lt = led.reduce((a,x) => a + x.t, 0);
+  v.other += li; // dividends are taxed like other income
+  const r = calc(v), p = plan(v);
+  const bal = lt - Math.min(r.old, r.new);
+  $('ledInc').textContent = rs(li); $('ledTds').textContent = rs(lt);
+  $('tdsLine').innerHTML = !lt ? '' : 'TDS already paid: ' + rs(lt) + '. '
+    + (bal>=0 ? 'Refund due: <b class="pink">' + rs(bal) + '</b>' : 'Still to pay: <b>' + rs(-bal) + '</b>')
+    + ' in the ' + (r.new<=r.old ? 'new' : 'old') + ' regime.';
+  const max = Math.max(r.old, r.new, 1);
+  const diff = Math.abs(r.old - r.new);
+  $('verdict').innerHTML = !r.old && !r.new ? 'You pay <b>no tax</b> in either regime'
+    : diff<1 ? 'Both regimes cost the same'
+    : (r.new<r.old ? 'New' : 'Old') + ' regime saves you <b>' + rs(diff) + '</b>';
+  bar('rOld', r.old, max, r.old<r.new);
+  bar('rNew', r.new, max, r.new<=r.old);
+  bar('rAll', p.after, max);
+  $('detail').textContent = 'Taxable income: old ' + rs(r.oldTI) + ', new ' + rs(r.newTI) + '. HRA tax-free: ' + rs(r.hraEx) + '.';
+  $('dOld').textContent = rs(r.old); $('dNew').textContent = rs(r.new);
+  $('dBest').textContent = r.old==r.new ? 'Same' : (r.new<r.old ? 'New' : 'Old') + ' wins';
+
+  const cut = p.now - p.after;
+  const regAfter = p.allRes.new<=p.allRes.old ? 'new' : 'old';
+  $('lead').innerHTML = cut>0
+    ? 'Make the moves that save tax below and choose the ' + regAfter + ' regime: your tax falls from ' + rs(p.now) + ' to <span class="pink">' + rs(p.after) + '</span>, saving ' + rs(cut) + ' a year. Only put in money you\u2019d save anyway; tax is a bonus, not the reason.'
+    : p.now ? 'None of these moves lowers your tax right now: the new regime\u2019s low rates already beat what the old regime\u2019s deductions can do for you.'
+    : 'You already pay no tax. Nothing to cut.';
+  $('list').innerHTML = p.rows.map(x => {
+    const how = !x.gap ? 'Already at the limit'
+      : (x.k=='empNps' ? 'Move ' + rs(x.gap) + ' a year of salary into NPS' : 'Add ' + rs(x.gap) + ' a year') + ' · ' + x.reg;
+    const val = x.save>0 ? '−' + rs(x.save) : '₹0';
+    const why = !x.gap || x.save>0 ? '' : regAfter=='old' ? ' No gain on its own; it pays off together with the others.' : ' No gain: the new regime stays cheaper.';
+    return '<li class="' + (x.save>0 ? '' : 'dim') + '"><b>' + x.t + '</b><strong>' + val + '</strong><span>' + x.d + '.' + why + '</span><em>' + how + '</em></li>';
+  }).join('');
+  save();
+}
+const slabRow = ([lo,hi,r]) => '<div class="slab"><span>' + (hi==1/0 ? 'Above ₹' + lo/L + ' L' : '₹' + lo/L + '–' + hi/L + ' L')
+  + '</span><div><u style="width:' + (r/.3*100) + '%"></u></div><b>' + Math.round(r*100) + '%</b></div>';
+$('sNew').innerHTML = NEW.map((s,i) => [i ? NEW[i-1][0] : 0, s[0], s[1]]).map(slabRow).join('');
+$('sOld').innerHTML = oldSl(0).map((s,i,a) => [i ? a[i-1][0] : 0, s[0], s[1]]).map(slabRow).join('');
+try { const s = JSON.parse(localStorage.getItem('taxsaver.v1')); if (s) fill(s) } catch(e){}
+$('f').addEventListener('input', draw);
+$('f').addEventListener('change', draw);
+$('f').addEventListener('submit', e => e.preventDefault());
+$('ex').addEventListener('click', () => { fill(EX); draw() });
+$('clr').addEventListener('click', () => { fill({govt:'p',age:'0',metro:'m'}); draw() });
+$('led').addEventListener('input', e => {
+  const el = e.target, row = led[el.dataset.k]; if (!row) return;
+  row[el.dataset.f] = el.dataset.f=='s' ? el.value : num(el.value);
+  saveLed(); draw();
+});
+$('led').addEventListener('click', e => {
+  const k = e.target.dataset.del; if (k==null) return;
+  led.splice(+k, 1); saveLed(); drawLed(); draw();
+});
+$('addRow').addEventListener('click', () => {
+  led.push({s:'', i:0, t:0}); saveLed(); drawLed(); draw();
+  $('led').lastElementChild.querySelector('input').focus();
+});
+drawLed();
+draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
